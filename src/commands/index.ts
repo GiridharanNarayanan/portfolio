@@ -6,10 +6,6 @@ export { registerCommand, getCommand, getAllCommands, getAvailableCommands, hasC
 export { helpCommand } from './help'
 export { clearCommand } from './clear'
 export { themeCommand, setThemeToggle } from './theme'
-export { writingsCommand } from './writings'
-export { projectsCommand } from './projects'
-export { viewCommand } from './view'
-export { aboutCommand } from './about'
 
 // Filesystem commands
 export { lsCommand } from './ls'

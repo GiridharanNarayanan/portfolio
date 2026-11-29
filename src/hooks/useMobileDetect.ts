@@ -6,6 +6,8 @@ const MOBILE_BREAKPOINT = 640;
 interface UseMobileDetectResult {
   isMobile: boolean;
   isTouch: boolean;
+  /** Primary pointer is a finger (phones, tablets), not a mouse or trackpad */
+  isCoarsePointer: boolean;
   width: number;
   height: number;
 }
@@ -25,6 +27,20 @@ export function useMobileDetect(): UseMobileDetectResult {
     if (typeof window === 'undefined') return false;
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   });
+
+  const [isCoarsePointer, setIsCoarsePointer] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(pointer: coarse)').matches;
+  });
+
+  // Track pointer type (e.g. a tablet docked to a keyboard and trackpad)
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const query = window.matchMedia('(pointer: coarse)');
+    const handleChange = () => setIsCoarsePointer(query.matches);
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
+  }, []);
 
   const handleResize = useCallback(() => {
     setDimensions({
@@ -50,6 +66,7 @@ export function useMobileDetect(): UseMobileDetectResult {
   return {
     isMobile,
     isTouch,
+    isCoarsePointer,
     width: dimensions.width,
     height: dimensions.height,
   };

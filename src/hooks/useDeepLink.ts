@@ -2,14 +2,27 @@
  * useDeepLink Hook
  * Parses URL paths to enable shareable links to specific content
  * 
+ * Only files get URLs; directories and other commands keep the URL at /.
+ *
  * Supported URL patterns:
- * - /writings/heads-up → cat writings/heads-up
- * - /projects/my-project → cat projects/my-project
- * - /about → about page
+ * - /writings/heads-up → cat writings/heads-up.md
+ * - /projects/my-project → cat projects/my-project.md
+ * - /whoami → cat whoami.md
  */
 
 import { useMemo } from 'react'
 import type { CommandResult, CommandContext } from '../types/Command.types'
+import { resolvePath } from '../utils/filesystem'
+
+/** Paths that are not files: opening them lands on the home screen */
+const NON_FILE_PATHS = new Set(['writings', 'projects', 'help'])
+
+const NO_DEEP_LINK: DeepLinkResult = {
+  hasDeepLink: false,
+  command: null,
+  contentType: null,
+  slug: null,
+}
 
 export interface DeepLinkResult {
   /** Whether a deep link was detected */
@@ -49,19 +62,9 @@ export function parseDeepLink(pathname: string): DeepLinkResult {
   // Remove leading slash and any trailing slashes
   const path = pathname.replace(/^\/+|\/+$/g, '')
   
-  if (!path) {
-    return { hasDeepLink: false, command: null, contentType: null, slug: null }
-  }
-
-  // Commands that should execute directly (not cat files)
-  const directCommands = ['help', 'projects', 'writings']
-  if (directCommands.includes(path)) {
-    return {
-      hasDeepLink: true,
-      command: path,
-      contentType: null,
-      slug: null,
-    }
+  // Directory listings (and old /help links) are not shareable: go home
+  if (!path || NON_FILE_PATHS.has(path)) {
+    return NO_DEEP_LINK
   }
 
   // Match patterns: writings/slug or projects/slug → cat writings/slug.md
@@ -123,68 +126,18 @@ export function updateUrlFromCommand(
     return
   }
 
-  const trimmedInput = input.trim().toLowerCase()
+  // Only opening a file gets its own URL; everything else (ls, cd, help, ...) is "/"
   let newPath = '/'
 
-  // Normalize current path (remove leading/trailing slashes, handle ~)
-  const currentDir = context.currentPath
-    .replace(/^[~/]+|\/+$/g, '')
-    .replace(/^\/+/, '')
-
-  // Handle 'cat' commands for content viewing
-  const catMatch = trimmedInput.match(/^cat\s+(.+?)(\.md)?$/i)
+  // cat and its aliases (read, open, view)
+  const catMatch = input.trim().toLowerCase().match(/^(?:cat|read|open|view)\s+(\S+?)(?:\.md)?$/)
   if (catMatch) {
-    const filePath = catMatch[1]
-    
-    // Check if it's an absolute path (contains directory)
-    if (filePath.includes('/')) {
-      // Absolute path like "writings/heads-up"
-      const parts = filePath.split('/')
-      if (parts[0] === 'writings' || parts[0] === 'projects') {
-        newPath = `/${parts[0]}/${parts.slice(1).join('/')}`
-      } else {
-        newPath = `/${filePath}`
-      }
-    } else if (filePath === 'whoami') {
-      // Special case for whoami
-      newPath = '/whoami'
-    } else if (currentDir === 'writings' || currentDir === 'projects') {
-      // Relative path within a directory - combine with current dir
-      newPath = `/${currentDir}/${filePath}`
-    } else {
-      // File in root directory
-      newPath = `/${filePath}`
-    }
-  }
-  // Handle direct navigation commands (whoami, about)
-  else if (trimmedInput === 'about' || trimmedInput === 'whoami') {
-    newPath = '/whoami'
-  }
-  // Handle directory listing commands
-  else if (trimmedInput === 'writings' || trimmedInput === 'ls writings') {
-    newPath = '/writings'
-  }
-  else if (trimmedInput === 'projects' || trimmedInput === 'ls projects') {
-    newPath = '/projects'
-  }
-  // Handle ls command - use current directory from context
-  else if (trimmedInput === 'ls' || trimmedInput === 'ls .') {
-    if (currentDir === 'writings' || currentDir === 'projects') {
-      newPath = `/${currentDir}`
-    } else {
-      newPath = '/'
-    }
-  }
-  // Handle navigation to home
-  else if (trimmedInput === 'cd ~' || trimmedInput === 'cd' || trimmedInput === 'home' || trimmedInput === 'clear') {
-    newPath = '/'
-  }
-  // Handle cd commands - derive from updated context
-  else if (trimmedInput.startsWith('cd ')) {
-    if (currentDir === 'writings' || currentDir === 'projects') {
-      newPath = `/${currentDir}`
-    } else {
-      newPath = '/'
+    // Resolve relative paths (e.g. "heads-up" inside writings, "../whoami") against the cwd
+    const resolved = resolvePath(context.currentPath, catMatch[1]).replace(/^~\/?/, '')
+    const fileName = resolved.split('/').pop() ?? ''
+    // Hidden files (the easter egg) stay unlinkable
+    if (resolved && !fileName.startsWith('.')) {
+      newPath = `/${resolved}`
     }
   }
 

@@ -73,7 +73,7 @@ export function QuickCommandBar({
               'rounded-lg',
               'transition-all duration-150',
               isDisabled
-                ? 'text-terminal-muted/40 cursor-not-allowed'
+                ? 'text-terminal-muted/70 cursor-not-allowed'
                 : [
                     'text-terminal-text',
                     'hover:bg-terminal-accent/10',
@@ -86,7 +86,7 @@ export function QuickCommandBar({
               className={cn(
                 "text-sm font-mono",
                 isDisabled 
-                  ? "text-terminal-muted/30" 
+                  ? "text-terminal-muted/60" 
                   : "text-terminal-accent-secondary"
               )} 
               aria-hidden="true"
@@ -95,7 +95,7 @@ export function QuickCommandBar({
             </span>
             <span className={cn(
               "font-bold",
-              isDisabled ? "text-terminal-muted/40" : "text-terminal-accent"
+              isDisabled ? "text-terminal-muted/70" : "text-terminal-accent"
             )}>
               {cmd.label}
             </span>

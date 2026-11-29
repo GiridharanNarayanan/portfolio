@@ -30,7 +30,7 @@ export function WritingDetail({ slug }: WritingDetailProps) {
       <div className="writing-detail">
         <div className="text-terminal-error">Error loading article: {error}</div>
         <p className="text-terminal-muted mt-2">
-          Type <code className="text-terminal-accent">writings</code> to see available articles.
+          Type <code className="text-terminal-accent">cd ~/writings</code> to see available articles.
         </p>
       </div>
     );
@@ -43,7 +43,7 @@ export function WritingDetail({ slug }: WritingDetailProps) {
           Article not found: <span className="text-terminal-accent">{slug}</span>
         </div>
         <p className="text-terminal-muted mt-2">
-          Type <code className="text-terminal-accent">writings</code> to see available articles.
+          Type <code className="text-terminal-accent">cd ~/writings</code> to see available articles.
         </p>
       </div>
     );

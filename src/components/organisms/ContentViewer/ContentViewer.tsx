@@ -100,7 +100,7 @@ export function ContentViewer({ content, className }: ContentViewerProps) {
       </header>
 
       {/* Markdown Content */}
-      <div className="prose prose-terminal max-w-none">
+      <div className="max-w-none">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeRaw]}

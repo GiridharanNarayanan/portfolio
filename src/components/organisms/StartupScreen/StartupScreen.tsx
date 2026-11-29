@@ -33,7 +33,9 @@ export function StartupScreen({ onActivate, className }: StartupScreenProps) {
     onActivate,
     idlePromptDelay: 500,
   })
-  const { isMobile } = useMobileDetect()
+  const { isMobile: isSmallScreen, isCoarsePointer } = useMobileDetect()
+  // Phones and tablets: tap wording and tips
+  const isMobile = isSmallScreen || isCoarsePointer
 
   if (!isActive) {
     return null
