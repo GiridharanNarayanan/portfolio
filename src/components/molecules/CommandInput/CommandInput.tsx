@@ -184,10 +184,10 @@ export function CommandInput({
             <span style={{ color: 'transparent' }}>{value}</span>
             {ghostText && (
               <span 
-                style={{ color: 'var(--color-text-muted)', opacity: 0.5 }}
+                style={{ color: 'var(--color-text-muted)', opacity: 0.85 }}
               >
                 {ghostText}
-                <span className="text-xs ml-1" style={{ opacity: 0.7 }}>[Tab]</span>
+                <span className="text-xs ml-1">[Tab]</span>
               </span>
             )}
           </div>
@@ -204,7 +204,7 @@ export function CommandInput({
             placeholder={placeholder}
             className={cn(
               'flex-1 bg-transparent outline-none font-mono relative z-10',
-              'placeholder:opacity-50'
+              'placeholder:text-terminal-muted'
             )}
             style={{ color: 'var(--color-text)' }}
             aria-label="Command input"

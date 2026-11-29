@@ -20,7 +20,7 @@ export function AboutView({ content }: AboutViewProps) {
       {/* Bio Section */}
       <section className="mb-12" aria-labelledby="about-bio">
         <h2 id="about-bio" className="sr-only">About Me</h2>
-        <div className="prose prose-invert max-w-none">
+        <div className="max-w-none">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{

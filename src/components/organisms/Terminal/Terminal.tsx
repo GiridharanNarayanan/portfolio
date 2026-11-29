@@ -11,6 +11,7 @@ import { MobileNavigation } from '../MobileNavigation'
 import { ErrorBoundary } from '../../atoms/ErrorBoundary'
 import { MobileCommandProvider } from '../../../context/MobileCommandContext'
 import { useTerminal } from './useTerminal'
+import { Motd } from './Motd'
 import { useCommandHistory } from '../../../hooks/useCommandHistory'
 import { useCommands } from '../../../hooks/useCommands'
 import { useMobileDetect } from '../../../hooks/useMobileDetect'
@@ -30,6 +31,7 @@ import {
   catCommand,
 } from '../../../commands'
 import { useTheme } from '../../../hooks/useTheme'
+import { prefersReducedMotion, scrollBehavior } from '../../../utils/motion'
 
 export interface TerminalProps {
   /** Custom class name */
@@ -39,6 +41,9 @@ export interface TerminalProps {
   /** Callback to restart terminal (show startup screen) */
   onRestart?: () => void
 }
+
+/** Number of typed commands after which the typing animation speeds up */
+const FULL_SPEED_TYPING_COUNT = 3
 
 /** Typing animation state */
 interface TypingState {
@@ -54,7 +59,9 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
   const { theme, toggleTheme } = useTheme()
   const terminalState = useTerminal()
   const commandHistory = useCommandHistory()
-  const { isMobile } = useMobileDetect()
+  const { isMobile, isCoarsePointer } = useMobileDetect()
+  // Phones and touch-first tablets: tap-first UI (large targets, quick bar, "tap to type" input)
+  const touchMode = isMobile || isCoarsePointer
   const filesystem = useFilesystem()
   const mainContentRef = useRef<HTMLElement>(null)
   const liveRegionRef = useRef<HTMLDivElement>(null)
@@ -69,6 +76,10 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
     fullCommand: '',
   })
   const [initialCommandExecuted, setInitialCommandExecuted] = useState(false)
+  // How many commands have been typed out; later ones type faster
+  const typedCommandCountRef = useRef(0)
+  // Message of the day: shown on a normal visit (not a deep link) until `clear`
+  const [showMotd, setShowMotd] = useState(!initialCommand)
 
   // Set global filesystem for commands to access
   useEffect(() => {
@@ -134,6 +145,7 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
       // Clear previous output if requested
       if (result.clearOutput) {
         terminalState.clearOutput()
+        setShowMotd(false)
         // For clearOutput commands, still add to history to show the command entry
         if (result.success) {
           terminalState.setError(null)
@@ -163,7 +175,7 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
       // Scroll to the latest command entry
       setTimeout(() => {
         latestOutputRef.current?.scrollIntoView({
-          behavior: 'smooth',
+          behavior: scrollBehavior(),
           block: 'start',
         })
       }, 150)
@@ -171,9 +183,15 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
     [execute, commandHistory, terminalState]
   )
 
-  // Handler that triggers typing animation before executing (for mobile taps)
+  // Handler that triggers typing animation before executing (taps, clicks, deep links)
   const handleCommandWithAnimation = useCallback(
     (command: string) => {
+      // Reduced motion: run straight away, no typing
+      if (prefersReducedMotion()) {
+        handleCommand(command)
+        return
+      }
+      typedCommandCountRef.current += 1
       // Start typing animation
       setTypingState({
         isTyping: true,
@@ -188,7 +206,7 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
         })
       }, 0)
     },
-    []
+    [handleCommand]
   )
 
   // Auto-execute ls on first load to show home directory
@@ -196,12 +214,8 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
   useEffect(() => {
     if (commandsReady && !filesystem.loading && !initialCommandExecuted) {
       if (initialCommand) {
-        // Start typing animation for deep link command
-        setTypingState({
-          isTyping: true,
-          displayedText: '',
-          fullCommand: initialCommand,
-        })
+        // Type out the deep link command (or run it directly with reduced motion)
+        handleCommandWithAnimation(initialCommand)
         setInitialCommandExecuted(true)
       } else {
         // Normal startup - just run ls
@@ -218,8 +232,9 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
     const { displayedText, fullCommand } = typingState
     
     if (displayedText.length < fullCommand.length) {
-      // Continue typing - random delay for realistic effect
-      const delay = 15 + Math.random() * 25
+      // Continue typing - random delay for realistic effect; faster once the novelty has worn off
+      const fast = typedCommandCountRef.current > FULL_SPEED_TYPING_COUNT
+      const delay = fast ? 5 + Math.random() * 7 : 15 + Math.random() * 25
       const timer = setTimeout(() => {
         setTypingState(prev => ({
           ...prev,
@@ -229,11 +244,12 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
       return () => clearTimeout(timer)
     } else {
       // Typing complete - execute command after brief pause
+      const pause = typedCommandCountRef.current > FULL_SPEED_TYPING_COUNT ? 100 : 200
       const timer = setTimeout(() => {
         setTypingState({ isTyping: false, displayedText: '', fullCommand: '' })
         handleCommand(fullCommand)
         // URL is now managed by updateUrlFromCommand in handleCommand
-      }, 200)
+      }, pause)
       return () => clearTimeout(timer)
     }
   }, [typingState]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -281,7 +297,7 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
       <StickyCommandBar currentPath={filesystem.currentPath} onRestart={onRestart} />
 
       {/* Main content area - wrapped with MobileCommandProvider for tappable items */}
-      <MobileCommandProvider isMobile={isMobile} onCommandExecute={handleCommandWithAnimation}>
+      <MobileCommandProvider touchMode={touchMode} onCommandExecute={handleCommandWithAnimation}>
       <main 
         id="main-content"
         ref={mainContentRef}
@@ -290,6 +306,8 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
         aria-label="Terminal output"
       >
         <ErrorBoundary>
+        {showMotd && <Motd />}
+
         {/* Output history */}
         <div className="space-y-4 mb-4">
           {terminalState.outputHistory.map((entry, index) => (
@@ -361,8 +379,8 @@ export function Terminal({ className, initialCommand, onRestart }: TerminalProps
       </main>
       </MobileCommandProvider>
 
-      {/* Command input - desktop vs mobile */}
-      {isMobile ? (
+      {/* Command input - tap-first bar on phones and tablets, typed input on desktop */}
+      {touchMode ? (
         <MobileNavigation 
           onCommandExecute={handleCommandWithAnimation} 
           currentPath={filesystem.currentPath}

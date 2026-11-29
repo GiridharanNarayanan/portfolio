@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { prefersReducedMotion } from '../../../utils/motion'
 
 export interface SpyReportProps {
   /** The terminal status text to display */
@@ -31,6 +32,15 @@ export function SpyReport({ report, cached, loading, error }: SpyReportProps) {
       setCurrentLineIndex(0)
       setCurrentCharIndex(0)
       setIsTyping(true)
+      return
+    }
+
+    // Reduced motion: show the whole report at once instead of typing it out
+    if (prefersReducedMotion()) {
+      setDisplayedLines(lines)
+      setCurrentLineIndex(lines.length)
+      setCurrentCharIndex(0)
+      setIsTyping(false)
       return
     }
 

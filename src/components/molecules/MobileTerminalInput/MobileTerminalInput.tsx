@@ -132,7 +132,7 @@ export function MobileTerminalInput({
       >
         <span className="text-terminal-accent">$</span>
         <span>{placeholder}</span>
-        <span className="ml-auto text-xs text-terminal-muted/50">tap to type</span>
+        <span className="ml-auto text-xs text-terminal-muted">tap to type</span>
       </button>
     )
   }
@@ -168,7 +168,7 @@ export function MobileTerminalInput({
           >
             <span style={{ color: 'transparent' }}>{value}</span>
             {ghostText && (
-              <span className="text-terminal-muted/50">
+              <span className="text-terminal-muted/85">
                 {ghostText}
               </span>
             )}
@@ -192,13 +192,13 @@ export function MobileTerminalInput({
               'text-terminal-text',
               'bg-transparent',
               'outline-none',
-              'placeholder:text-terminal-muted/50'
+              'placeholder:text-terminal-muted'
             )}
           />
         </div>
         {/* Swipe hint - shows when there's ghost text */}
         {ghostText && swipeProgress === 0 && (
-          <span className="px-2 font-mono text-xs text-terminal-muted/50 animate-pulse relative z-10">
+          <span className="px-2 font-mono text-xs text-terminal-muted animate-pulse relative z-10">
             swipe →
           </span>
         )}
@@ -211,7 +211,7 @@ export function MobileTerminalInput({
             'transition-colors',
             value.trim()
               ? 'text-terminal-accent hover:bg-terminal-accent/10'
-              : 'text-terminal-muted/40 cursor-not-allowed'
+              : 'text-terminal-muted/70 cursor-not-allowed'
           )}
         >
           Run

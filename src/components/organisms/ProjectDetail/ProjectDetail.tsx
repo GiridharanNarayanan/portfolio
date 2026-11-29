@@ -31,7 +31,7 @@ export function ProjectDetail({ slug }: ProjectDetailProps) {
       <div className="project-detail">
         <div className="text-terminal-error">Error loading project: {error}</div>
         <p className="text-terminal-muted mt-2">
-          Type <code className="text-terminal-accent">projects</code> to see available projects.
+          Type <code className="text-terminal-accent">cd ~/projects</code> to see available projects.
         </p>
       </div>
     );
@@ -44,7 +44,7 @@ export function ProjectDetail({ slug }: ProjectDetailProps) {
           Project not found: <span className="text-terminal-accent">{slug}</span>
         </div>
         <p className="text-terminal-muted mt-2">
-          Type <code className="text-terminal-accent">projects</code> to see available projects.
+          Type <code className="text-terminal-accent">cd ~/projects</code> to see available projects.
         </p>
       </div>
     );

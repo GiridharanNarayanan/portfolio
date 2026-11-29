@@ -7,8 +7,8 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { getDirectoryGeneration } from './directoryGeneration'
 
 interface MobileCommandContextValue {
-  /** Whether we're in mobile mode */
-  isMobile: boolean
+  /** Whether items should render as large touch targets (phones, tablets) */
+  touchMode: boolean
   /** Execute a command */
   executeCommand: (command: string) => void
   /** Current generation number (increments on directory change) */
@@ -19,7 +19,7 @@ const MobileCommandContext = createContext<MobileCommandContextValue | null>(nul
 
 export interface MobileCommandProviderProps {
   children: ReactNode
-  isMobile: boolean
+  touchMode: boolean
   onCommandExecute: (command: string) => void
 }
 
@@ -29,13 +29,13 @@ export interface MobileCommandProviderProps {
  */
 export function MobileCommandProvider({
   children,
-  isMobile,
+  touchMode,
   onCommandExecute,
 }: MobileCommandProviderProps) {
   return (
     <MobileCommandContext.Provider
       value={{
-        isMobile,
+        touchMode,
         executeCommand: onCommandExecute,
         generation: getDirectoryGeneration(),
       }}
@@ -51,9 +51,9 @@ export function MobileCommandProvider({
 export function useMobileCommand(): MobileCommandContextValue {
   const context = useContext(MobileCommandContext)
   if (!context) {
-    // Return a no-op context if not inside provider (desktop mode)
+    // Return a no-op context if not inside a provider
     return {
-      isMobile: false,
+      touchMode: false,
       executeCommand: () => {},
       generation: 0,
     }

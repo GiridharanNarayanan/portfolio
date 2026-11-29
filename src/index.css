@@ -28,6 +28,8 @@
   --color-terminal-accent: var(--color-accent);
   --color-terminal-accent-hover: var(--color-accent-hover);
   --color-terminal-accent-secondary: var(--color-accent-secondary);
+  --color-terminal-secondary: var(--color-accent-secondary);
+  --color-terminal-text-secondary: var(--color-text-secondary);
   --color-terminal-border: var(--color-border);
   --color-terminal-success: var(--color-success);
   --color-terminal-error: var(--color-error);
@@ -69,6 +71,7 @@
   --color-bg-secondary: #1a1f26;
   --color-bg-card: #2d2a26;
   --color-text: #e6edf3;
+  --color-text-secondary: #c9d1d9;
   --color-text-muted: #8b949e;
   --color-accent: #c5a93c;
   --color-accent-hover: #d4bc5a;
@@ -84,6 +87,7 @@
   --color-bg-secondary: #ffffff;
   --color-bg-card: #e8e5e0;
   --color-text: #1f2328;
+  --color-text-secondary: #3d444d;
   --color-text-muted: #656d76;
   --color-accent: #8b7320;
   --color-accent-hover: #6d5a19;
@@ -289,5 +293,18 @@
   main {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+  }
+}
+
+/* Reduced motion: stop pulsing/blinking/sliding and smooth scrolling.
+   Animations end on their final frame, so cursors and fades stay fully visible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

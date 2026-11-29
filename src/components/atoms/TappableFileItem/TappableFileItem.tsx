@@ -1,6 +1,6 @@
 /**
  * TappableFileItem Component
- * Makes file/folder items tappable on mobile
+ * Makes file/folder items in ls output clickable (desktop) and tappable (touch)
  */
 
 import { useCallback, useRef } from 'react'
@@ -30,7 +30,7 @@ export function TappableFileItem({
   generation,
   className,
 }: TappableFileItemProps) {
-  const { isMobile, executeCommand, generation: currentGeneration } = useMobileCommand()
+  const { touchMode, executeCommand, generation: currentGeneration } = useMobileCommand()
   const lastTapRef = useRef<number>(0)
 
   // Check if this item is stale (rendered in a previous generation before directory changes)
@@ -50,21 +50,38 @@ export function TappableFileItem({
     executeCommand(command)
   }, [command, executeCommand, isStale])
 
-  // On desktop, render with stale styling if applicable
-  if (!isMobile) {
+  const label = isStale
+    ? `${name} (historical)`
+    : isDirectory
+      ? `Open folder ${name}`
+      : `View ${name}`
+
+  // Mouse/trackpad: stay terminal-like (no padding or tap markers), but clickable
+  if (!touchMode) {
+    if (isStale) {
+      return <span className={cn('opacity-50', className)}>{name}</span>
+    }
     return (
-      <span 
+      <button
+        type="button"
+        onClick={handleTap}
+        // Keep focus in the command input so the user can keep typing after a click
+        onMouseDown={(e) => e.preventDefault()}
         className={cn(
-          isStale && 'opacity-50',
+          'font-mono bg-transparent p-0 text-left',
+          'cursor-pointer underline-offset-4 decoration-1',
+          'hover:underline focus-visible:underline',
           className
         )}
+        aria-label={label}
+        title={command}
       >
         {name}
-      </span>
+      </button>
     )
   }
 
-  // On mobile, make it tappable (or show as stale/disabled)
+  // Touch: large tap target with a marker (or shown as stale/disabled)
   return (
     <button
       type="button"
@@ -92,12 +109,7 @@ export function TappableFileItem({
         className
       )}
       style={{ WebkitTapHighlightColor: 'transparent' }}
-      aria-label={isStale 
-        ? `${name} (historical)` 
-        : isDirectory 
-          ? `Open folder ${name}` 
-          : `View ${name}`
-      }
+      aria-label={label}
       aria-disabled={isStale}
     >
       <span className="pointer-events-none">{name}</span>

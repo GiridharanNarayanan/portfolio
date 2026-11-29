@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useMobileCommand } from '../../../context/MobileCommandContext'
 import { cn } from '../../../utils/cn'
+import { prefersReducedMotion } from '../../../utils/motion'
 
 interface CorruptedFileProps {
   name: string
@@ -34,9 +35,11 @@ function corruptText(text: string): string {
 }
 
 export function CorruptedFile({ name }: CorruptedFileProps) {
-  const [displayName, setDisplayName] = useState(name)
-  const [isGlitching, setIsGlitching] = useState(true)
-  const { isMobile, executeCommand } = useMobileCommand()
+  // Reduced motion: skip the glitch and flicker, show the settled corrupted name
+  const [reducedMotion] = useState(prefersReducedMotion)
+  const [displayName, setDisplayName] = useState(() => (reducedMotion ? corruptText(name) : name))
+  const [isGlitching, setIsGlitching] = useState(() => !reducedMotion)
+  const { touchMode, executeCommand } = useMobileCommand()
   const lastTapRef = useRef<number>(0)
 
   // Get the base filename for the command
@@ -79,7 +82,7 @@ export function CorruptedFile({ name }: CorruptedFileProps) {
 
   // Random flicker effect after initial animation
   useEffect(() => {
-    if (isGlitching) return
+    if (isGlitching || reducedMotion) return
     
     const flickerInterval = setInterval(() => {
       if (Math.random() > 0.92) {
@@ -88,7 +91,7 @@ export function CorruptedFile({ name }: CorruptedFileProps) {
     }, 500)
     
     return () => clearInterval(flickerInterval)
-  }, [name, isGlitching])
+  }, [name, isGlitching, reducedMotion])
 
   const content = (
     <>
@@ -99,7 +102,7 @@ export function CorruptedFile({ name }: CorruptedFileProps) {
         }
       `}</style>
       <span className="pointer-events-none">{displayName}</span>
-      {isMobile && (
+      {touchMode && (
         <span
           className="text-terminal-muted/60 text-xs ml-1 pointer-events-none font-mono"
           aria-hidden="true"
@@ -111,7 +114,7 @@ export function CorruptedFile({ name }: CorruptedFileProps) {
   )
 
   // On mobile, make it tappable
-  if (isMobile) {
+  if (touchMode) {
     return (
       <button
         type="button"
