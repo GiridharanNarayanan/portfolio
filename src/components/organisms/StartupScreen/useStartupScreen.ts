@@ -42,10 +42,13 @@ export function useStartupScreen(
     if (!isActive) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore modifier keys alone
-      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) {
+      // Ignore modifier keys alone, and browser/OS shortcuts (Cmd+R, Ctrl+L, Alt+Tab, ...)
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey) {
         return
       }
+      // The key only dismisses the splash: stop Tab from moving focus away from the
+      // command input that mounts next, and stop the character being typed into it
+      e.preventDefault()
       activate()
     }
 
