@@ -22,6 +22,6 @@
     "exclude": ["/api/*", "/assets/*", "/images/*", "/css/*"]
   },
   "platform": {
-    "apiRuntime": "node:18"
+    "apiRuntime": "node:22"
   }
 }
