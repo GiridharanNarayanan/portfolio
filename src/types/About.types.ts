@@ -1,6 +1,6 @@
 /**
  * About Page Types
- * Defines structures for career timeline and about content
+ * Defines structures for the about page and its career layers
  */
 
 /**
@@ -13,33 +13,6 @@ export interface ContactLink {
   url: string
   /** Icon name or emoji */
   icon?: string
-}
-
-/**
- * Career entry for the timeline
- * Represents a job or education position
- */
-export interface CareerEntry {
-  /** Organization/company name */
-  organization: string
-  /** Job title or degree */
-  role: string
-  /** Start date in YYYY-MM format */
-  startDate: string
-  /** End date in YYYY-MM format, undefined for current positions */
-  endDate?: string
-  /** Location (city, state/country) */
-  location: string
-  /** Brief description of the role */
-  description: string
-  /** Exactly 3 key highlights/achievements */
-  highlights: [string, string, string]
-  /** Tags for categorizing the role (e.g., 'Developer Productivity') */
-  tags?: string[]
-  /** Path to organization logo image */
-  logo: string
-  /** Type of entry for styling differentiation */
-  type: 'work' | 'education'
 }
 
 /**
@@ -80,6 +53,4 @@ export interface AboutContent {
   contactLinks: ContactLink[]
   /** Career layers, newest first */
   careerLayers: CareerLayer[]
-  /** Detailed career timeline entries (no longer rendered on the about page) */
-  careerTimeline: CareerEntry[]
 }
