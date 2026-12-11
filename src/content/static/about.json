@@ -1,6 +1,85 @@
 {
-  "blurb": "# Hello, I'm Giri\n\nHands-on engineering leader by profession, creator by passion. With over a decade of experience building products for developers, individuals, managers, and organizational leaders. Code is still how I think best.\n\nI am deeply interested in end-user product development, building products that reach real customers and evolving them through continuous feedback.\n\nOutside of work, you will usually find me tackling ambitious painting projects, 3D printing miniatures, or searching for the next great coffee spot to fuel a mild caffeine dependency.",
+  "tagline": "I build products, and the teams that build them.",
+  "blurb": "For 13 years at Microsoft, I've built software that makes people productive, starting with a single developer and widening to entire organizations.\n\nLately I'm most curious about what AI does to that equation: how much one person or team can now do, and how to measure it. More in [The Pay Per Person Paradox](/writings/pay-per-person-paradox).\n\nOutside work: ambitious painting projects, 3D-printed miniatures, and the next great coffee spot.",
   "resumeUrl": "/Giridharan-Narayanan-Resume.pdf",
+  "careerLayers": [
+    {
+      "title": "Making organizations productive",
+      "start": "2024-07",
+      "role": "manager",
+      "products": [
+        {
+          "name": "Agent 365 Business Analytics",
+          "logo": "/logos/agent365.svg"
+        }
+      ]
+    },
+    {
+      "title": "Making leaders productive",
+      "start": "2022-09",
+      "end": "2024-06",
+      "role": "manager",
+      "products": [
+        {
+          "name": "Viva Insights",
+          "logo": "/logos/viva-insights.svg"
+        }
+      ]
+    },
+    {
+      "title": "Making every individual productive",
+      "start": "2019-09",
+      "end": "2022-09",
+      "role": "lead",
+      "products": [
+        {
+          "name": "Viva Insights",
+          "logo": "/logos/viva-insights.svg"
+        }
+      ]
+    },
+    {
+      "title": "Making developers productive",
+      "start": "2013-06",
+      "end": "2019-09",
+      "role": "ic",
+      "products": [
+        {
+          "name": "Azure Repos",
+          "logo": "/logos/azure-repos.svg"
+        },
+        {
+          "name": "Azure Boards",
+          "logo": "/logos/azure-boards.svg"
+        },
+        {
+          "name": "Azure DevOps Wiki"
+        }
+      ]
+    }
+  ],
+  "contactLinks": [
+    {
+      "label": "Email",
+      "url": "mailto:giridharan.krish@gmail.com",
+      "icon": "📧"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/GiridharanNarayanan",
+      "icon": "🐙"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/giridharan-narayanan/",
+      "icon": "💼"
+    },
+    {
+      "label": "Twitter/X",
+      "url": "https://twitter.com/Giridharan2112",
+      "icon": "🐦"
+    }
+  ],
   "careerTimeline": [
     {
       "organization": "PSG College of Technology",
@@ -25,7 +104,9 @@
         "Building an analytics platform to measure AI adoption and ROI across organizations",
         "Defining product vision for enterprise AI measurement"
       ],
-      "tags": ["Organizational AI Analytics"],
+      "tags": [
+        "Organizational AI Analytics"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -40,7 +121,9 @@
         "Built features for understanding collaboration patterns across organizations",
         "Delivered change management analytics for enterprise customers"
       ],
-      "tags": ["Organizational Health"],
+      "tags": [
+        "Organizational Health"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -55,7 +138,9 @@
         "Built manager effectiveness insights and recommendations",
         "Shipped team productivity features for Viva platform"
       ],
-      "tags": ["Individual Productivity"],
+      "tags": [
+        "Individual Productivity"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -70,7 +155,9 @@
         "Delivered a daily personalized productivity digest to hundreds of millions of M365 users",
         "Built features focused on individual productivity and wellbeing"
       ],
-      "tags": ["Individual Productivity"],
+      "tags": [
+        "Individual Productivity"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -84,7 +171,9 @@
       "highlights": [
         "Built modern, fluid UX integrations for developer productivity in chat clients like Teams and Slack"
       ],
-      "tags": ["Developer Productivity"],
+      "tags": [
+        "Developer Productivity"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -100,7 +189,9 @@
         "Built Git user experiences for source control",
         "Created modern Wiki for team documentation"
       ],
-      "tags": ["Developer Productivity"],
+      "tags": [
+        "Developer Productivity"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -115,7 +206,9 @@
         "Built CodeLens client in Visual Studio IDE",
         "Built highly scalable cloud service powering CodeLens, serving millions of developers"
       ],
-      "tags": ["Developer Productivity"],
+      "tags": [
+        "Developer Productivity"
+      ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
     },
@@ -131,28 +224,6 @@
       ],
       "logo": "/logos/microsoft.svg",
       "type": "work"
-    }
-  ],
-  "contactLinks": [
-    {
-      "label": "Email",
-      "url": "mailto:giridharan.krish@gmail.com",
-      "icon": "📧"
-    },
-    {
-      "label": "GitHub",
-      "url": "https://github.com/GiridharanNarayanan",
-      "icon": "🐙"
-    },
-    {
-      "label": "LinkedIn",
-      "url": "https://www.linkedin.com/in/giridharan-narayanan/",
-      "icon": "💼"
-    },
-    {
-      "label": "Twitter/X",
-      "url": "https://twitter.com/Giridharan2112",
-      "icon": "🐦"
     }
   ]
 }
